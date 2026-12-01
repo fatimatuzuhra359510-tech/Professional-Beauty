@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AURUM — The Art of Luxury</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* ---------- RESET & BASE ---------- */
+  *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Inter', sans-serif;
+    background: #0a0a0a;
+    color: #f5e6d3;
+    overflow-x: hidden;
+    cursor: none;
+  }
+  h1,h2,h3,h4 { font-family: 'Cormorant Garamond', serif; font-weight: 400; letter-spacing: 0.02em; }
+  a { color: inherit; text-decoration: none; }
+  img { max-width: 100%; display: block; }
+
+  /* ---------- LUXURY PALETTE ---------- */
+  :root {
+    --bg: #0a0a0a;
+    --bg-2: #141414;
+    --gold: #c9a961;
+    --gold-light: #e8d5a3;
+    --gold-dark: #8a7340;
+    --cream: #f5e6d3;
+    --burgundy: #722f37;
+    --line: rgba(201,169,97,0.25);
+  }
+
+  /* ---------- CUSTOM CURSOR ---------- */
+  .cursor-dot, .cursor-ring {
+    position: fixed; top:0; left:0; pointer-events:none;
+    z-index: 9999; border-radius:50%;
+    transform: translate(-50%, -50%);
+    transition: transform 0.15s ease, width 0.3s, height 0.3s, background 0.3s;
+  }
+  .cursor-dot { width:8px; height:8px; background: var(--gold); }
+  .cursor-ring { width:40px; height:40px; border:1px solid var(--gold); transition: transform 0.25s ease, width 0.3s, height 0.3s; }
+  .cursor-ring.hover { width:70px; height:70px; background: rgba(201,169,97,0.1); }
+
+  /* ---------- LOADER ---------- */
+  .loader {
+    position: fixed; inset:0; background: var(--bg);
+    display:flex; align-items:center; justify-content:center;
+    z-index: 10000; transition: opacity 0.8s ease, visibility 0.8s;
+  }
+  .loader.hide { opacity:0; visibility:hidden; }
+  .loader-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2rem, 6vw, 5rem);
+    color: var(--gold);
+    letter-spacing: 0.5em;
+    position: relative; overflow: hidden;
+  }
+  .loader-text::after {
+    content:''; position:absolute; inset:0;
+    background: var(--bg);
+    animation: reveal 2s ease forwards;
+  }
+  @keyframes reveal {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(101%); }
+  }
+
+  /* ---------- NAVBAR ---------- */
+  nav {
+    position: fixed; top:0; left:0; right:0;
+    padding: 1.5rem 4rem;
+    display:flex; justify-content:space-between; align-items:center;
+    z-index: 100;
+    transition: background 0.4s, padding 0.4s, border-color 0.4s;
+    border-bottom: 1px solid transparent;
+  }
+  nav.scrolled {
+    background: rgba(10,10,10,0.85);
+    backdrop-filter: blur(20px);
+    padding: 1rem 4rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.8rem; letter-spacing: 0.4em;
+    color: var(--gold);
+    font-weight: 500;
+  }
+  .nav-links { display:flex; gap: 2.5rem; list-style:none; }
+  .nav-links a {
+    font-size: 0.85rem; letter-spacing: 0.2em;
+    text-transform: uppercase;
+    position: relative; padding: 0.3rem 0;
+    transition: color 0.3s;
+  }
+  .nav-links a::after {
+    content:''; position:absolute; left:0; bottom:0;
+    width:0; height:1px; background: var(--gold);
+    transition: width 0.4s ease;
+  }
+  .nav-links a:hover { color: var(--gold); }
+  .nav-links a:hover::after { width:100%; }
+
+  /* ---------- HERO ---------- */
+  .hero {
+    min-height: 100vh;
+    display:flex; align-items:center; justify-content:center;
+    position: relative; overflow: hidden;
+    background: radial-gradient(circle at 30% 50%, rgba(201,169,97,0.08), transparent 60%),
+                radial-gradient(circle at 70% 80%, rgba(114,47,55,0.15), transparent 60%),
+                var(--bg);
+  }
+  .hero::before {
+    content:''; position:absolute; inset:0;
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 80px 80px;
+    opacity: 0.15;
+    mask-image: radial-gradient(circle at center, black 30%, transparent 80%);
+  }
+  .hero-content { text-align:center; position:relative; z-index:2; padding: 0 2rem; }
+  .hero-tag {
+    font-size: 0.75rem; letter-spacing: 0.5em;
+    color: var(--gold); text-transform: uppercase;
+    margin-bottom: 2rem;
+    opacity:0; animation: fadeUp 1s 2.2s forwards;
+  }
+  .hero h1 {
+    font-size: clamp(3rem, 10vw, 9rem);
+    line-height: 0.95;
+    color: var(--cream);
+    margin-bottom: 2rem;
+  }
+  .hero h1 .word {
+    display: inline-block; overflow: hidden;
+  }
+  .hero h1 .word span {
+    display: inline-block;
+    transform: translateY(110%);
+    animation: slideUp 1.2s cubic-bezier(0.77,0,0.175,1) forwards;
+  }
+  .hero h1 .word:nth-child(1) span { animation-delay: 2.3s; }
+  .hero h1 .word:nth-child(2) span { animation-delay: 2.5s; color: var(--gold); font-style: italic; }
+  .hero h1 .word:nth-child(3) span { animation-delay: 2.7s; }
+  .hero-sub {
+    font-size: 1rem; letter-spacing: 0.15em;
+    color: rgba(245,230,211,0.7);
+    max-width: 500px; margin: 0 auto 3rem;
+    opacity:0; animation: fadeUp 1s 3s forwards;
+  }
+  @keyframes slideUp { to { transform: translateY(0); } }
+  @keyframes fadeUp { from { opacity:0; transform: translateY(30px);} to { opacity:1; transform: translateY(0);} }
+
+  .btn {
+    display: inline-block;
+    padding: 1.1rem 2.8rem;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    font-size: 0.8rem; letter-spacing: 0.3em;
+    text-transform: uppercase;
+    position: relative; overflow: hidden;
+    transition: color 0.4s;
+    background: transparent;
+    cursor: none;
+  }
+  .btn::before {
+    content:''; position:absolute; inset:0;
+    background: var(--gold);
+    transform: translateY(100%);
+    transition: transform 0.4s cubic-bezier(0.77,0,0.175,1);
+    z-index:-1;
+  }
+  .btn:hover { color: var(--bg); }
+  .btn:hover::before { transform: translateY(0); }
+  .hero .btn { opacity:0; animation: fadeUp 1s 3.2s forwards; }
+
+  .scroll-indicator {
+    position: absolute; bottom: 2rem; left:50%;
+    transform: translateX(-50%);
+    font-size: 0.7rem; letter-spacing: 0.3em;
+    color: var(--gold); opacity: 0.7;
+    display:flex; flex-direction:column; align-items:center; gap:0.8rem;
+    opacity:0; animation: fadeUp 1s 3.5s forwards;
+  }
+  .scroll-indicator .line {
+    width:1px; height: 50px; background: var(--gold);
+    animation: scrollLine 2s ease-in-out infinite;
+  }
+  @keyframes scrollLine {
+    0%,100% { transform: scaleY(0.3); transform-origin: top; }
+    50% { transform: scaleY(1); }
+  }
+
+  /* ---------- MARQUEE ---------- */
+  .marquee {
+    padding: 2rem 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    overflow: hidden; white-space: nowrap;
+    background: var(--bg-2);
+  }
+  .marquee-track {
+    display: inline-block;
+    animation: marquee 30s linear infinite;
+  }
+  .marquee span {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2rem, 5vw, 4rem);
+    color: var(--gold);
+    margin: 0 2rem;
+    font-style: italic;
+  }
+  .marquee span::after { content:'✦'; margin-left: 4rem; color: var(--gold-dark); font-style: normal; }
+  @keyframes marquee { to { transform: translateX(-50%); } }
+
+  /* ---------- SECTIONS ---------- */
+  section { padding: 8rem 4rem; position: relative; }
+  .section-label {
+    font-size: 0.75rem; letter-spacing: 0.4em;
+    color: var(--gold); text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    display: flex; align-items: center; gap: 1rem;
+  }
+  .section-label::before {
+    content:''; width:40px; height:1px; background: var(--gold);
+  }
+  .section-title {
+    font-size: clamp(2.5rem, 6vw, 5rem);
+    line-height: 1.05;
+    margin-bottom: 4rem;
+    max-width: 900px;
+  }
+  .section-title em { color: var(--gold); font-style: italic; }
+
+  /* ---------- ABOUT ---------- */
+  .about { display:grid; grid-template-columns: 1fr 1fr; gap: 6rem; align-items:center; }
+  .about-visual {
+    position: relative; aspect-ratio: 3/4;
+    background: linear-gradient(135deg, #1a1a1a, #0a0a0a);
+    overflow: hidden;
+    border: 1px solid var(--line);
+  }
+  .about-visual::before {
+    content:''; position:absolute; inset:0;
+    background:
+      radial-gradient(circle at 30% 30%, var(--gold) 0%, transparent 40%),
+      radial-gradient(circle at 70% 70%, var(--burgundy) 0%, transparent 40%);
+    opacity: 0.4;
+    filter: blur(60px);
+  }
+  .about-visual .monogram {
+    position:absolute; inset:0;
+    display:flex; align-items:center; justify-content:center;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 15rem; color: var(--gold);
+    opacity: 0.15;
+    transition: transform 1s ease, opacity 1s ease;
+  }
+  .about-visual:hover .monogram { transform: scale(1.1) rotate(-5deg); opacity: 0.3; }
+  .about-text p {
+    font-size: 1.05rem; line-height: 1.9;
+    color: rgba(245,230,211,0.8);
+    margin-bottom: 1.5rem;
+  }
+  .stats {
+    display:grid; grid-template-columns: repeat(3, 1fr);
+    gap: 2rem; margin-top: 3rem;
+    padding-top: 3rem; border-top: 1px solid var(--line);
+  }
+  .stat-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 3.5rem; color: var(--gold);
+    line-height: 1;
+  }
+  .stat-label {
+    font-size: 0.75rem; letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(245,230,211,0.6);
+    margin-top: 0.5rem;
+  }
+
+  /* ---------- SERVICES ---------- */
+  .services-grid {
+    display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 2rem;
+  }
+  .service-card {
+    padding: 3rem 2rem;
+    border: 1px solid var(--line);
+    background: linear-gradient(135deg, rgba(201,169,97,0.03), transparent);
+    position: relative; overflow: hidden;
+    transition: transform 0.5s, border-color 0.5s, background 0.5s;
+  }
+  .service-card::before {
+    content:''; position:absolute; top:0; left:0;
+    width:100%; height:2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    transform: translateX(-100%);
+    transition: transform 0.6s;
+  }
+  .service-card:hover {
+    transform: translateY(-10px);
+    border-color: var(--gold);
+    background: linear-gradient(135deg, rgba(201,169,97,0.08), rgba(114,47,55,0.05));
+  }
+  .service-card:hover::before { transform: translateX(100%); }
+  .service-icon {
+    font-size: 2.5rem; color: var(--gold);
+    margin-bottom: 1.5rem;
+    transition: transform 0.5s;
+  }
+  .service-card:hover .service-icon { transform: rotate(360deg) scale(1.1); }
+  .service-card h3 {
+    font-size: 1.8rem; margin-bottom: 1rem;
+    color: var(--cream);
+  }
+  .service-card p {
+    font-size: 0.95rem; line-height: 1.7;
+    color: rgba(245,230,211,0.7);
+  }
+  .service-num {
+    position:absolute; top:1.5rem; right:2rem;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 3rem; color: var(--gold);
+    opacity: 0.2;
+    transition: opacity 0.4s;
+  }
+  .service-card:hover .service-num { opacity: 0.5; }
+
+  /* ---------- GALLERY ---------- */
+  .gallery {
+    display:grid; grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+  }
+  .gallery-item {
+    aspect-ratio: 1;
+    position: relative; overflow: hidden;
+    background: linear-gradient(135deg, #1a1a1a, #0a0a0a);
+    border: 1px solid var(--line);
+    cursor: none;
+  }
+  .gallery-item:nth-child(1) { grid-column: span 2; grid-row: span 2; aspect-ratio: 1; }
+  .gallery-item .bg {
+    position:absolute; inset:0;
+    transition: transform 0.8s cubic-bezier(0.23,1,0.32,1);
+  }
+  .gallery-item:nth-child(1) .bg { background: linear-gradient(135deg, #722f37, #2a1418); }
+  .gallery-item:nth-child(2) .bg { background: linear-gradient(135deg, #c9a961, #8a7340); }
+  .gallery-item:nth-child(3) .bg { background: linear-gradient(135deg, #1a1a1a, #0a0a0a); }
+  .gallery-item:nth-child(4) .bg { background: linear-gradient(135deg, #2a3a4a, #0a1420); }
+  .gallery-item:nth-child(5) .bg { background: linear-gradient(135deg, #4a2a3a, #1a0a14); }
+  .gallery-item:hover .bg { transform: scale(1.15); }
+  .gallery-item .label {
+    position:absolute; bottom: 1.5rem; left: 1.5rem;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.3rem; color: var(--cream);
+    z-index:2;
+    transform: translateY(20px); opacity:0;
+    transition: all 0.5s;
+  }
+  .gallery-item:hover .label { transform: translateY(0); opacity:1; }
+  .gallery-item::after {
+    content:''; position:absolute; inset:0;
+    background: linear-gradient(to top, rgba(10,10,10,0.8), transparent 50%);
+    opacity:0; transition: opacity 0.5s;
+  }
+  .gallery-item:hover::after { opacity:1; }
+
+  /* ---------- TESTIMONIAL ---------- */
+  .testimonial {
+    text-align: center;
+    max-width: 900px; margin: 0 auto;
+  }
+  .testimonial .quote-mark {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 8rem; color: var(--gold);
+    line-height: 0.5; margin-bottom: 2rem;
+    opacity: 0.5;
+  }
+  .testimonial blockquote {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.5rem, 3vw, 2.5rem);
+    font-style: italic; line-height: 1.4;
+    color: var(--cream);
+    margin-bottom: 2rem;
+  }
+  .testimonial cite {
+    font-size: 0.85rem; letter-spacing: 0.3em;
+    color: var(--gold); text-transform: uppercase;
+    font-style: normal;
+  }
+
+  /* ---------- CTA ---------- */
+  .cta {
+    text-align: center;
+    background: linear-gradient(135deg, rgba(201,169,97,0.05), rgba(114,47,55,0.08));
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+  .cta h2 { font-size: clamp(2.5rem, 7vw, 6rem); margin-bottom: 2rem; }
+  .cta h2 em { color: var(--gold); font-style: italic; }
+
+  /* ---------- FOOTER ---------- */
+  footer {
+    padding: 4rem;
+    border-top: 1px solid var(--line);
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 2rem;
+  }
+  footer .logo { font-size: 1.5rem; }
+  .socials { display:flex; gap: 1.5rem; }
+  .socials a {
+    width: 40px; height: 40px;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    display:flex; align-items:center; justify-content:center;
+    font-size: 0.85rem;
+    transition: all 0.4s;
+  }
+  .socials a:hover {
+    background: var(--gold); color: var(--bg);
+    border-color: var(--gold);
+    transform: translateY(-3px);
+  }
+  .copyright {
+    font-size: 0.75rem; letter-spacing: 0.2em;
+    color: rgba(245,230,211,0.5);
+    text-transform: uppercase;
+  }
+
+  /* ---------- REVEAL ANIMATION ---------- */
+  .reveal {
+    opacity: 0; transform: translateY(60px);
+    transition: opacity 1s cubic-bezier(0.23,1,0.32,1), transform 1s cubic-bezier(0.23,1,0.32,1);
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* ---------- FLOATING PARTICLES ---------- */
+  .particle {
+    position: fixed;
+    width: 4px; height: 4px;
+    background: var(--gold);
+    border-radius: 50%;
+    pointer-events: none;
+    opacity: 0.3;
+    z-index: 1;
+  }
+
+  /* ---------- RESPONSIVE ---------- */
+  @media (max-width: 900px) {
+    nav { padding: 1rem 1.5rem; }
+    nav.scrolled { padding: 0.8rem 1.5rem; }
+    .nav-links { display: none; }
+    section { padding: 5rem 1.5rem; }
+    .about { grid-template-columns: 1fr; gap: 3rem; }
+    .gallery { grid-template-columns: repeat(2, 1fr); }
+    .gallery-item:nth-child(1) { grid-column: span 2; }
+    footer { padding: 2rem 1.5rem; flex-direction: column; text-align: center; }
+    body { cursor: auto; }
+    .cursor-dot, .cursor-ring { display: none; }
+    .btn { cursor: pointer; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Custom Cursor -->
+<div class="cursor-dot"></div>
+<div class="cursor-ring"></div>
+
+<!-- Loader -->
+<div class="loader" id="loader">
+  <div class="loader-text">AURUM</div>
+</div>
+
+<!-- Navigation -->
+<nav id="nav">
+  <div class="logo">AURUM</div>
+  <ul class="nav-links">
+    <li><a href="#home">Home</a></li>
+    <li><a href="#about">Atelier</a></li>
+    <li><a href="#services">Craft</a></li>
+    <li><a href="#gallery">Collection</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- Hero -->
+<section class="hero" id="home">
+  <div class="hero-content">
+    <div class="hero-tag">Est. MMXXVI · Maison de Luxe</div>
+    <h1>
+      <span class="word"><span>The</span></span>
+      <span class="word"><span>Art</span></span>
+      <span class="word"><span>of Luxury</span></span>
+    </h1>
+    <p class="hero-sub">Where timeless craftsmanship meets contemporary elegance. Every piece, a legacy.</p>
+    <a href="#about" class="btn">Discover the Maison</a>
+  </div>
+  <div class="scroll-indicator">
+    <span>SCROLL</span>
+    <div class="line"></div>
+  </div>
+</section>
+
+<!-- Marquee -->
+<div class="marquee">
+  <div class="marquee-track">
+    <span>Timeless</span><span>Elegance</span><span>Heritage</span><span>Craftsmanship</span><span>Excellence</span>
+    <span>Timeless</span><span>Elegance</span><span>Heritage</span><span>Craftsmanship</span><span>Excellence</span>
+  </div>
+</div>
+
+<!-- About -->
+<section id="about">
+  <div class="about">
+    <div class="about-visual reveal">
+      <div class="monogram">A</div>
+    </div>
+    <div class="about-text reveal">
+      <div class="section-label">The Atelier</div>
+      <h2 class="section-title">A legacy woven in <em>gold</em> and silence.</h2>
+      <p>For over a century, AURUM has defined the quiet language of luxury — where every stitch, every curve, every detail is a conversation between master and material.</p>
+      <p>We do not follow trends. We craft heirlooms. Our ateliers in Paris, Milan, and Kyoto preserve techniques passed through generations, refined for the modern connoisseur.</p>
+      <div class="stats">
+        <div>
+          <div class="stat-num" data-count="127">0</div>
+          <div class="stat-label">Years of Heritage</div>
+        </div>
+        <div>
+          <div class="stat-num" data-count="48">0</div>
+          <div class="stat-label">Master Artisans</div>
+        </div>
+        <div>
+          <div class="stat-num" data-count="12">0</div>
+          <div class="stat-label">Global Ateliers</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Services -->
+<section id="services">
+  <div class="reveal">
+    <div class="section-label">Our Craft</div>
+    <h2 class="section-title">Mastery across <em>four disciplines</em>.</h2>
+  </div>
+  <div class="services-grid">
+    <div class="service-card reveal">
+      <div class="service-num">01</div>
+      <div class="service-icon">✦</div>
+      <h3>Haute Couture</h3>
+      <p>Bespoke garments sculpted to the individual, crafted over hundreds of hours by our master seamstresses in the Parisian atelier.</p>
+    </div>
+    <div class="service-card reveal">
+      <div class="service-num">02</div>
+      <div class="service-icon">◈</div>
+      <h3>Fine Jewellery</h3>
+      <p>Rare stones set by hand in our Geneva workshop. Each piece numbered, signed, and accompanied by a certificate of provenance.</p>
+    </div>
+    <div class="service-card reveal">
+      <div class="service-num">03</div>
+      <div class="service-icon">❖</div>
+      <h3>Leather Goods</h3>
+      <p>Hand-stitched in Florence using vegetable-tanned calfskin aged for no less than twelve months before the first cut is made.</p>
+    </div>
+    <div class="service-card reveal">
+      <div class="service-num">04</div>
+      <div class="service-icon">✧</div>
+      <h3>Private Commissions</h3>
+      <p>For the discerning few — bespoke creations conceived in dialogue with our creative director, delivered in absolute discretion.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Gallery -->
+<section id="gallery">
+  <div class="reveal">
+    <div class="section-label">The Collection</div>
+    <h2 class="section-title">Selected <em>masterworks</em>.</h2>
+  </div>
+  <div class="gallery reveal">
+    <div class="gallery-item"><div class="bg"></div><div class="label">Burgundy Noir — FW26</div></div>
+    <div class="gallery-item"><div class="bg"></div><div class="label">Or Éternel</div></div>
+    <div class="gallery-item"><div class="bg"></div><div class="label">Nocturne</div></div>
+    <div class="gallery-item"><div class="bg"></div><div class="label">Midnight Sapphire</div></div>
+    <div class="gallery-item"><div class="bg"></div><div class="label">Rose Ancienne</div></div>
+  </div>
+</section>
+
+<!-- Testimonial -->
+<section>
+  <div class="testimonial reveal">
+    <div class="quote-mark">"</div>
+    <blockquote>AURUM does not make objects. They compose silence into form — and in that silence, one finds oneself.</blockquote>
+    <cite>— Vogue Paris, December 2026</cite>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta" id="contact">
+  <div class="reveal">
+    <h2>Begin your <em>legacy</em>.</h2>
+    <a href="#" class="btn">Request a Private Audience</a>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="logo">AURUM</div>
+  <div class="socials">
+    <a href="#" aria-label="Instagram">IG</a>
+    <a href="#" aria-label="Pinterest">PI</a>
+    <a href="#" aria-label="LinkedIn">IN</a>
+  </div>
+  <div class="copyright">© MMXXVI AURUM · All Rights Reserved</div>
+</footer>
+
+<script>
+  /* ---------- LOADER ---------- */
+  window.addEventListener('load', () => {
+    setTimeout(() => document.getElementById('loader').classList.add('hide'), 2000);
+  });
+
+  /* ---------- CUSTOM CURSOR ---------- */
+  const dot = document.querySelector('.cursor-dot');
+  const ring = document.querySelector('.cursor-ring');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+
+  window.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    dot.style.transform = `translate(${mx}px, ${my}px) translate(-50%, -50%)`;
+  });
+
+  function animateRing() {
+    rx += (mx - rx) * 0.15;
+    ry += (my - ry) * 0.15;
+    ring.style.transform = `translate(${rx}px, ${ry}px) translate(-50%, -50%)`;
+    requestAnimationFrame(animateRing);
+  }
+  animateRing();
+
+  document.querySelectorAll('a, .btn, .service-card, .gallery-item').forEach(el => {
+    el.addEventListener('mouseenter', () => ring.classList.add('hover'));
+    el.addEventListener('mouseleave', () => ring.classList.remove('hover'));
+  });
+
+  /* ---------- NAVBAR SCROLL ---------- */
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 50);
+  });
+
+  /* ---------- REVEAL ON SCROLL ---------- */
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.15 });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  /* ---------- COUNTER ANIMATION ---------- */
+  const counters = document.querySelectorAll('.stat-num');
+  const counterObs = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const el = entry.target;
+        const target = +el.dataset.count;
+        let current = 0;
+        const step = target / 60;
+        const tick = () => {
+          current += step;
+          if (current < target) {
+            el.textContent = Math.floor(current);
+            requestAnimationFrame(tick);
+          } else {
+            el.textContent = target;
+          }
+        };
+        tick();
+        counterObs.unobserve(el);
+      }
+    });
+  }, { threshold: 0.5 });
+  counters.forEach(c => counterObs.observe(c));
+
+  /* ---------- FLOATING PARTICLES ---------- */
+  function createParticles() {
+    for (let i = 0; i < 20; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      p.style.left = Math.random() * 100 + 'vw';
+      p.style.top = Math.random() * 100 + 'vh';
+      p.style.opacity = Math.random() * 0.4 + 0.1;
+      const size = Math.random() * 4 + 2;
+      p.style.width = size + 'px';
+      p.style.height = size + 'px';
+      document.body.appendChild(p);
+      animateParticle(p);
+    }
+  }
+  function animateParticle(p) {
+    const duration = Math.random() * 15000 + 10000;
+    const x = (Math.random() - 0.5) * 300;
+    const y = (Math.random() - 0.5) * 300;
+    p.animate([
+      { transform: 'translate(0,0)' },
+      { transform: `translate(${x}px, ${y}px)` }
+    ], { duration, iterations: Infinity, direction: 'alternate', easing: 'ease-in-out' });
+  }
+  createParticles();
+
+  /* ---------- PARALLAX HERO ---------- */
+  window.addEventListener('scroll', () => {
+    const scrolled = window.scrollY;
+    const hero = document.querySelector('.hero-content');
+    if (hero && scrolled < window.innerHeight) {
+      hero.style.transform = `translateY(${scrolled * 0.3}px)`;
+      hero.style.opacity = 1 - scrolled / window.innerHeight;
+    }
+  });
+
+  /* ---------- MAGNETIC BUTTONS ---------- */
+  document.querySelectorAll('.btn').forEach(btn => {
+    btn.addEventListener('mousemove', e => {
+      const rect = btn.getBoundingClientRect();
+      const x = e.clientX - rect.left - rect.width / 2;
+      const y = e.clientY - rect.top - rect.height / 2;
+      btn.style.transform = `translate(${x * 0.2}px, ${y * 0.2}px)`;
+    });
+    btn.addEventListener('mouseleave', () => {
+      btn.style.transform = 'translate(0,0)';
+    });
+  });
+</script>
+</body>
+</html>
